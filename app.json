@@ -1,24 +1,29 @@
 {
   "expo": {
-    "name": "groq-studio-apk",
-    "slug": "groq-studio-apk",
+    "name": "Groq Studio AI",
+    "slug": "groq-studio-ai",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0f0f12"
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      "package": "com.groqstudio.ai",
+      "permissions": [
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
+      "backgroundColor": "#0f0f12"
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Permitir que o Groq Studio AI use o microfone para gravar e transcrever sua voz."
+        }
+      ]
+    ]
   }
 }
