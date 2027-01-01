@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 
 export default function App() {
@@ -222,28 +222,7 @@ export default function App() {
   };
 
   const toggleRecording = async () => {
-    try {
-      if (isRecording && recording) {
-        setIsRecording(false);
-        setStatus('Processando áudio...');
-        await recording.stopAndUnloadAsync();
-        const uri = recording.getURI();
-        setRecording(null);
-        if (uri) await transcribeAudioUri(uri, 'voz.m4a', 'audio/m4a');
-      } else {
-        const perm = await Audio.requestPermissionsAsync();
-        if (!perm.granted) { Alert.alert('Permissão negada', 'Permita o uso do microfone nas configurações do app.'); return; }
-        await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-        const { recording: newRec } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-        setRecording(newRec);
-        setIsRecording(true);
-        setStatus('● Gravando... toque no microfone para parar e transcrever.');
-      }
-    } catch (e) {
-      setIsRecording(false);
-      setRecording(null);
-      setStatus('Erro no microfone: ' + e.message);
-    }
+    await pickDocument();
   };
 
   const callGroq = async (modelId, apiMessages) => {
@@ -368,10 +347,10 @@ export default function App() {
               </View>
               <View style={styles.row}>
                 <TouchableOpacity style={[styles.micBtn, isRecording && styles.micBtnActive]} onPress={toggleRecording}>
-                  <Text style={{ fontSize: 18 }}>{isRecording ? '⏹' : '🎤'}</Text>
+                  <Text style={{ fontSize: 16 }}>{isRecording ? '⏹' : '🎤'}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.sendBtn} onPress={sendMessage} disabled={isSending}>
-                  {isSending ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold' }}>➜</Text>}
+                  {isSending ? <ActivityIndicator color="#fff" size="small" /> : <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold' }}>➜</Text>}
                 </TouchableOpacity>
               </View>
             </View>
@@ -459,32 +438,32 @@ export default function App() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f0f12' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingVertical: 8, backgroundColor: '#1a1a21', borderBottomWidth: 1, borderBottomColor: '#2e2e3a', gap: 6 },
-  iconBtn: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  iconText: { color: '#f3f4f6', fontSize: 19 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingVertical: 6, backgroundColor: '#1a1a21', borderBottomWidth: 1, borderBottomColor: '#2e2e3a', gap: 6 },
+  iconBtn: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  iconText: { color: '#f3f4f6', fontSize: 15 },
   modelBtn: { flex: 1, backgroundColor: '#24242e', borderWidth: 1, borderColor: '#2e2e3a', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8 },
   modelBtnText: { color: '#f3f4f6', fontSize: 13 },
   chat: { flex: 1 },
-  msg: { maxWidth: '90%', padding: 12, borderRadius: 16 },
+  msg: { maxWidth: '90%', padding: 10, borderRadius: 14 },
   msgUser: { alignSelf: 'flex-end', backgroundColor: '#24242e', borderWidth: 1, borderColor: '#2e2e3a', borderBottomRightRadius: 4 },
   msgAssistant: { alignSelf: 'flex-start', backgroundColor: 'transparent', paddingHorizontal: 4 },
   msgError: { alignSelf: 'flex-start', backgroundColor: 'rgba(239,68,68,0.12)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.35)' },
-  msgText: { color: '#f3f4f6', fontSize: 15, lineHeight: 22 },
+  msgText: { color: '#f3f4f6', fontSize: 14, lineHeight: 20 },
   status: { color: '#9ca3af', fontSize: 12, paddingHorizontal: 14, paddingBottom: 4 },
   attBar: { maxHeight: 40, paddingHorizontal: 12, marginBottom: 4 },
   attChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#24242e', borderWidth: 1, borderColor: '#2e2e3a', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 },
   attText: { color: '#f3f4f6', fontSize: 12 },
-  composerWrap: { padding: 10, paddingTop: 4 },
+  composerWrap: { padding: 8, paddingTop: 2 },
   composer: { backgroundColor: '#1a1a21', borderWidth: 1, borderColor: '#2e2e3a', borderRadius: 22, paddingHorizontal: 12, paddingVertical: 8 },
-  input: { color: '#f3f4f6', fontSize: 15, maxHeight: 120, minHeight: 40 },
+  input: { color: '#f3f4f6', fontSize: 14, maxHeight: 110, minHeight: 34 },
   composerActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  micBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#24242e', borderWidth: 1, borderColor: '#2e2e3a', alignItems: 'center', justifyContent: 'center' },
+  micBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#24242e', borderWidth: 1, borderColor: '#2e2e3a', alignItems: 'center', justifyContent: 'center' },
   micBtnActive: { backgroundColor: '#ef4444', borderColor: '#ef4444' },
-  sendBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#3b82f6', alignItems: 'center', justifyContent: 'center' },
+  sendBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#3b82f6', alignItems: 'center', justifyContent: 'center' },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: 16 },
   modal: { backgroundColor: '#1a1a21', borderWidth: 1, borderColor: '#2e2e3a', borderRadius: 16, padding: 16, gap: 10 },
-  modalTitle: { color: '#f3f4f6', fontSize: 17, fontWeight: 'bold' },
+  modalTitle: { color: '#f3f4f6', fontSize: 15, fontWeight: 'bold' },
   label: { color: '#9ca3af', fontSize: 13 },
   modalInput: { backgroundColor: '#24242e', borderWidth: 1, borderColor: '#2e2e3a', borderRadius: 10, padding: 10, color: '#f3f4f6', fontSize: 14 },
   modalBtns: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap', marginTop: 6 },
