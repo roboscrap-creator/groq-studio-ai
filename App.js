@@ -437,7 +437,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f0f12' },
+  container: { flex: 1, backgroundColor: '#0f0f12', paddingTop: 38, paddingBottom: 48 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingVertical: 6, backgroundColor: '#1a1a21', borderBottomWidth: 1, borderBottomColor: '#2e2e3a', gap: 6 },
   iconBtn: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   iconText: { color: '#f3f4f6', fontSize: 15 },
