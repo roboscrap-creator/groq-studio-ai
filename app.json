@@ -13,7 +13,9 @@
       "permissions": [
         "RECORD_AUDIO",
         "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE"
+        "WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "backgroundColor": "#0f0f12"
     },
@@ -24,6 +26,11 @@
           "microphonePermission": "Permitir que o Groq Studio AI use o microfone para gravar e transcrever sua voz."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5803aa7d-a280-413d-9534-2fb3c676fa9a"
+      }
+    }
   }
 }
