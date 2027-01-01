@@ -19,6 +19,7 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [attachments, setAttachments] = useState([]);
+  const [chunkFile, setChunkFile] = useState(null);
   const [status, setStatus] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -128,6 +129,38 @@ export default function App() {
     if (downloadsUri) await listDownloadsFolder(downloadsUri);
   };
 
+  
+  const CHUNK_SIZE = 20000;
+  const loadTextWithChunks = (fileName, text) => {
+    if (text.length <= CHUNK_SIZE) {
+      setChunkFile(null);
+      setAttachments((prev) => [...prev, { name: fileName, type: 'text', text }]);
+      if (!inputText.trim()) {
+        setInputText(`Analise o arquivo ${fileName} e resuma os pontos principais, bugs e estrutura.`);
+      }
+      setStatus(`${fileName} carregado (${text.length} caracteres).`);
+      return;
+    }
+    const parts = [];
+    for (let i = 0; i < text.length; i += CHUNK_SIZE) {
+      parts.push(text.slice(i, i + CHUNK_SIZE));
+    }
+    setChunkFile({ name: fileName, parts, activeIndex: 0, totalChars: text.length });
+    setAttachments([{ name: `${fileName} (Parte 1/${parts.length})`, type: 'text', text: parts[0] }]);
+    setInputText(`Analise a Parte 1/${parts.length} do arquivo ${fileName} e resuma os pontos principais, bugs e estrutura.`);
+    setStatus(`${fileName} dividido em ${parts.length} partes (${text.length} caracteres). Escolha abaixo:`);
+  };
+
+  const selectChunk = (index) => {
+    if (!chunkFile) return;
+    const partText = chunkFile.parts[index];
+    const total = chunkFile.parts.length;
+    setChunkFile((prev) => ({ ...prev, activeIndex: index }));
+    setAttachments([{ name: `${chunkFile.name} (Parte ${index + 1}/${total})`, type: 'text', text: partText }]);
+    setInputText(`Analise a Parte ${index + 1}/${total} do arquivo ${chunkFile.name} e resuma os pontos principais, bugs e estrutura.`);
+    setStatus(`Parte ${index + 1}/${total} pronta para envio (${partText.length} caracteres).`);
+  };
+
   const readFileFromDownloads = async (fileObj) => {
     try {
       setStatus(`Lendo ${fileObj.name}...`);
@@ -147,11 +180,7 @@ export default function App() {
       const text = await FileSystem.StorageAccessFramework.readAsStringAsync(fileObj.uri, {
         encoding: FileSystem.EncodingType.UTF8,
       });
-      const maxChars = 24000;
-      const sliced = text.length > maxChars ? text.slice(0, maxChars) : text;
-      setAttachments((prev) => [...prev, { name: fileObj.name, type: 'text', text: sliced }]);
-      if (!inputText.trim()) setInputText(`Analise o arquivo ${fileObj.name} e resuma os pontos principais, bugs e estrutura.`);
-      setStatus(text.length > maxChars ? `${fileObj.name} lido (primeiros ${maxChars} de ${text.length} caracteres).` : `${fileObj.name} lido da pasta Downloads!`);
+      loadTextWithChunks(fileObj.name, text);
     } catch (err) {
       setStatus('Erro ao ler arquivo: ' + err.message);
       Alert.alert('Erro ao ler arquivo', err.message);
@@ -176,11 +205,7 @@ export default function App() {
         return;
       }
       const text = await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.UTF8 });
-      const maxChars = 24000;
-      const sliced = text.length > maxChars ? text.slice(0, maxChars) : text;
-      setAttachments((prev) => [...prev, { name, type: 'text', text: sliced }]);
-      if (!inputText.trim()) setInputText(`Analise o arquivo ${name} e resuma os pontos principais, bugs e estrutura.`);
-      setStatus(text.length > maxChars ? `${name} carregado (primeiros ${maxChars} de ${text.length} caracteres).` : `${name} carregado!`);
+      loadTextWithChunks(name, text);
     } catch (err) {
       Alert.alert('Erro ao abrir arquivo', err.message);
     }
@@ -320,6 +345,39 @@ export default function App() {
         </ScrollView>
 
         {!!status && <Text style={[styles.status, isRecording && { color: '#f87171' }]}>{status}</Text>}
+
+        
+        {chunkFile && chunkFile.parts.length > 1 && (
+          <ScrollView horizontal style={{ maxHeight: 38, paddingHorizontal: 10, marginBottom: 4 }} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
+            {chunkFile.parts.map((_, idx) => {
+              const active = idx === chunkFile.activeIndex;
+              return (
+                <TouchableOpacity
+                  key={idx}
+                  onPress={() => selectChunk(idx)}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    borderRadius: 10,
+                    backgroundColor: active ? '#3b82f6' : '#24242e',
+                    borderWidth: 1,
+                    borderColor: active ? '#3b82f6' : '#2e2e3a',
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontSize: 12, fontWeight: active ? 'bold' : 'normal' }}>
+                    Parte {idx + 1}/{chunkFile.parts.length}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+            <TouchableOpacity
+              onPress={() => setChunkFile(null)}
+              style={{ paddingHorizontal: 8, paddingVertical: 5 }}
+            >
+              <Text style={{ color: '#f87171', fontSize: 13 }}>✕ Fechar partes</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        )}
 
         {attachments.length > 0 && (
           <ScrollView horizontal style={styles.attBar} contentContainerStyle={{ gap: 6 }}>
