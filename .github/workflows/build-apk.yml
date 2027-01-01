@@ -29,9 +29,14 @@ jobs:
       - name: Prebuild Android project
         run: npx expo prebuild --platform android --non-interactive
 
+      - name: Disable R8 minification
+        run: |
+          echo "android.enableMinifyInReleaseBuilds=false" >> android/gradle.properties
+          echo "android.enableShrinkResourcesInReleaseBuilds=false" >> android/gradle.properties
+
       - name: Build Release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease -Pandroid.enableMinifyInReleaseBuilds=false --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
