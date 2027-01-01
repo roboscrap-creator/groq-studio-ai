@@ -286,7 +286,7 @@ export default function App() {
     setMessages([...nextMessages, { role: 'assistant', display: 'Pensando...', pending: true }]);
     setInputText('');
     setAttachments([]);
-    const apiMessages = [{ role: 'system', content: sysPrompt }, ...nextMessages.map((m) => ({ role: m.role, content: m.content }))];
+    const apiMessages = [{ role: 'system', content: sysPrompt }, ...nextMessages.filter((m) => m.role === 'user' || m.role === 'assistant').map((m) => ({ role: m.role, content: m.content }))];
     try {
       let modelToUse = selectedModel;
       if (!modelToUse) {
